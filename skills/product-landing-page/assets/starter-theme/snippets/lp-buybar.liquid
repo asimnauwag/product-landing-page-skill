@@ -1,0 +1,9 @@
+{%- comment -%}
+  Sticky buy bar. Render once, from the hero:
+  {% render 'lp-buybar', name: product.title, price: '$29', label: 'Buy now' %}
+{%- endcomment -%}
+<div class="lp lp-bar" data-lp-bar aria-hidden="true" inert>
+  <strong>{{ name | escape }}</strong>
+  <span>{{ price | escape }}</span>
+  <button type="button" data-lp-bar-buy>{{ label | default: 'Buy now' | escape }}</button>
+</div>

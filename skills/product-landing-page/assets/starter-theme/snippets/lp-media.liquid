@@ -1,0 +1,52 @@
+{%- comment -%}
+  One media slot: a feature or step tile, a Results reel, the story photo, the hero panel.
+  Order of preference: a Shopify-hosted video, then an image (GIFs stay animated), then a hint
+  that only shows in the theme editor. Videos below the hero load when they scroll near the screen
+  (data-src, see lp.js) and pause when they leave it.
+
+  Params: video, image, placeholder, max_h (largest video height to use), img_w (image width), eager (true = load now)
+{%- endcomment -%}
+{%- liquid
+  assign max_h = max_h | default: 720
+  assign img_w = img_w | default: 800
+  if eager
+    assign load = 'eager'
+  else
+    assign load = 'lazy'
+  endif
+-%}
+{%- if video != blank -%}
+  {%- liquid
+    assign best = nil
+    assign best_h = 0
+    for s in video.sources
+      if s.format == 'mp4' and s.height <= max_h and s.height > best_h
+        assign best = s
+        assign best_h = s.height
+      endif
+    endfor
+    if best == nil
+      assign best = video.sources | where: 'format', 'mp4' | first
+    endif
+  -%}
+  {%- if best -%}
+    {%- if eager -%}
+      <video src="{{ best.url }}" poster="{{ video.preview_image | image_url: width: img_w }}" autoplay muted loop playsinline aria-label="{{ video.alt | escape }}"></video>
+    {%- else -%}
+      <video data-src="{{ best.url }}" poster="{{ video.preview_image | image_url: width: img_w }}" muted loop playsinline preload="none" aria-label="{{ video.alt | escape }}"></video>
+    {%- endif -%}
+  {%- else -%}
+    <span aria-hidden="true"></span>
+  {%- endif -%}
+{%- elsif image != blank -%}
+  {%- assign ext = image.src | split: '?' | first | split: '.' | last | downcase -%}
+  {%- if ext == 'gif' -%}
+    <img src="{{ image | image_url }}" alt="{{ image.alt | escape }}" width="{{ image.width }}" height="{{ image.height }}" loading="{{ load }}" decoding="async">
+  {%- else -%}
+    {{ image | image_url: width: img_w | image_tag: loading: load, alt: image.alt }}
+  {%- endif -%}
+{%- elsif request.design_mode and placeholder != blank -%}
+  <p>{{ placeholder | escape }}</p>
+{%- else -%}
+  <span aria-hidden="true"></span>
+{%- endif -%}

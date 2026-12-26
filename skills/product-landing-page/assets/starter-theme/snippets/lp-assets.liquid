@@ -1,0 +1,3 @@
+{%- comment -%} Every section renders this. The script guards itself, so it only runs once. {%- endcomment -%}
+{{ 'lp.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'lp.js' | asset_url }}" defer="defer"></script>
